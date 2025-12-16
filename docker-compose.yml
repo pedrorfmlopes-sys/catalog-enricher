@@ -1,0 +1,29 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "4010:4010"
+    environment:
+      - PORT=4010
+      - CORS_ORIGIN=http://localhost:5173
+      - STORAGE_ROOT=/data
+      - SQLITE_PATH=/data/app.db
+      - VAULT_MASTER_KEY=${VAULT_MASTER_KEY}
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-me}
+      - PLAYWRIGHT_HEADLESS=true
+      - CONCURRENCY=4
+      - RETRIES=3
+    volumes:
+      - ./data:/data
+    command: ["npm","-w","server","run","start"]
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE=http://localhost:4010
+    command: ["npm","-w","client","run","dev","--","--host","0.0.0.0","--port","5173"]
